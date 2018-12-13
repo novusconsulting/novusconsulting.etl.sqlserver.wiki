@@ -170,19 +170,7 @@ namespace Test.Api
                     //ETL Layer
                     var etlLayer = services.GetRequiredService<NovusConsulting.Data.IEtlLayer>();
                     //Schema
-                    var schema = new Schema()
-                    {
-                        Id = 0,
-                        CreatedDateTime = DateTime.Now,
-                        UpdatedDateTime = DateTime.Now,
-                        Code = "Test",
-                        Name = "Test",
-                        Description = "Test",
-                        SqlScript = "Test.sql",
-                        XmlaScript = "",
-                        BackupFile = "Test.bak",
-                        DataSetQuery = "SELECT * FROM [Date]"
-                    };
+                    var schema = new Schema() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, Code = "Test", Name = "Test", Description = "Test", SqlScript = "Test.sql", XmlaScript = "", BackupFile = "Test.bak", DataSetQuery = "SELECT * FROM [Date]" };
                     dataLayer.Add(schema);
                     dataLayer.SaveChanges();
                     etlLayer.DeploySchema(schema.Id);
@@ -206,36 +194,17 @@ namespace Test.Api
                     etlProcess.Name = "Test";
                     etlProcess.Description = "Test";
                     etlProcess.TableId = dataLayer.GetRepository<Table>().GetSingle(x => x.Code == "Date").Id;
-                    etlProcess.EtlExtractionCollection.Add(new EtlExtraction()
-                    {
-                        Id = 0,
-                        CreatedDateTime = DateTime.Now,
-                        UpdatedDateTime = DateTime.Now,
-                        Type = "microsoftexcel",
-                        File = "date.xlsx",
-                        Url = "",
-                        ConnectionString = "",
-                        Query = "",
-                        Body = "",
-                        Node = "",
-                        Headers = "",
-                        RequestType = "",
-                        Order = 1
-                    });
-                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule()
-                    {
-                        Id = 0,
-                        CreatedDateTime = DateTime.Now,
-                        UpdatedDateTime = DateTime.Now,
-                        SourceColumn = "Id",
-                        DestinationColumn = "Id",
-                        Length = 0,
-                        ForeignKeyTable = "",
-                        ForeignKeyColumn = "",
-                        ForeignKeyComparableColumn = "",
-                        ForeignKeyNotFoundHandler = "",
-                        Order = 1
-                    });
+                    //ETL Extraction
+                    etlProcess.EtlExtractionCollection.Add(new EtlExtraction() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, Type = "microsoftexcel", File = "date.xlsx", Url = "", ConnectionString = "", Query = "", Body = "", Node = "", Headers = "", RequestType = "", Order = 1 });
+                    //ETL Mapping Rule
+                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, SourceColumn = "Id", DestinationColumn = "Id", Length = 0, ForeignKeyTable = "", ForeignKeyColumn = "", ForeignKeyComparableColumn = "", ForeignKeyNotFoundHandler = "", Order = 1 });
+                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, SourceColumn = "Day", DestinationColumn = "Day", Length = 0, ForeignKeyTable = "", ForeignKeyColumn = "", ForeignKeyComparableColumn = "", ForeignKeyNotFoundHandler = "", Order = 2 });
+                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, SourceColumn = "Week", DestinationColumn = "Week", Length = 0, ForeignKeyTable = "", ForeignKeyColumn = "", ForeignKeyComparableColumn = "", ForeignKeyNotFoundHandler = "", Order = 3 });
+                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, SourceColumn = "Month", DestinationColumn = "Month", Length = 0, ForeignKeyTable = "", ForeignKeyColumn = "", ForeignKeyComparableColumn = "", ForeignKeyNotFoundHandler = "", Order = 4 });
+                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, SourceColumn = "Quarter", DestinationColumn = "Quarter", Length = 0, ForeignKeyTable = "", ForeignKeyColumn = "", ForeignKeyComparableColumn = "", ForeignKeyNotFoundHandler = "", Order = 5 });
+                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, SourceColumn = "HalfYear", DestinationColumn = "HalfYear", Length = 0, ForeignKeyTable = "", ForeignKeyColumn = "", ForeignKeyComparableColumn = "", ForeignKeyNotFoundHandler = "", Order = 6 });
+                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule() { Id = 0, CreatedDateTime = DateTime.Now, UpdatedDateTime = DateTime.Now, SourceColumn = "Year", DestinationColumn = "Year", Length = 0, ForeignKeyTable = "", ForeignKeyColumn = "", ForeignKeyComparableColumn = "", ForeignKeyNotFoundHandler = "", Order = 7 });
+                    //Save changes, load, and clean
                     dataLayer.Add(etlProcess);
                     dataLayer.SaveChanges();
                     etlLayer.Load(etlProcess);
