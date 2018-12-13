@@ -142,3 +142,115 @@ namespace Test.Api
     }
 }
 ```
+### Applying the ETL operations in your ASP.NET Core application
+```cs
+using System;
+using Microsoft.AspNetCore;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using NovusConsulting.Data.Entities;
+
+namespace Test.Api
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            //Seed => https://stackoverflow.com/questions/45885019/asp-net-core-2-get-instance-of-db-context?utm_medium=organic&utm_source=google_rich_qa&utm_campaign=google_rich_qa
+            var webHost = CreateWebHostBuilder(args).Build();
+            var serviceScopeFactory = (IServiceScopeFactory)webHost.Services.GetService(typeof(IServiceScopeFactory));
+            using (var scope = serviceScopeFactory.CreateScope())
+            {
+                try
+                {
+                    //Seed
+                    var services = scope.ServiceProvider;
+                    var dataLayer = services.GetRequiredService<NovusConsulting.Data.IDataLayer>();
+                    dataLayer.Seed();
+                    //ETL Layer
+                    var etlLayer = services.GetRequiredService<NovusConsulting.Data.IEtlLayer>();
+                    //Schema
+                    var schema = new Schema()
+                    {
+                        Id = 0,
+                        CreatedDateTime = DateTime.Now,
+                        UpdatedDateTime = DateTime.Now,
+                        Code = "Test",
+                        Name = "Test",
+                        Description = "Test",
+                        SqlScript = "Test.sql",
+                        XmlaScript = "",
+                        BackupFile = "Test.bak",
+                        DataSetQuery = "SELECT * FROM [Date]"
+                    };
+                    dataLayer.Add(schema);
+                    dataLayer.SaveChanges();
+                    etlLayer.DeploySchema(schema.Id);
+                    etlLayer.ProcessSchema(schema.Id);
+                    //ETL Process Workflow
+                    var etlProcessWorkflow = new EtlProcessWorkflow();
+                    etlProcessWorkflow.Id = 0;
+                    etlProcessWorkflow.CreatedDateTime = DateTime.Now;
+                    etlProcessWorkflow.UpdatedDateTime = DateTime.Now;
+                    etlProcessWorkflow.Code = "Test";
+                    etlProcessWorkflow.Name = "Test";
+                    etlProcessWorkflow.Description = "Test";
+                    dataLayer.Add(etlProcessWorkflow);
+                    dataLayer.SaveChanges();
+                    //ETL Process
+                    var etlProcess = new EtlProcess();
+                    etlProcess.Id = 0;
+                    etlProcess.CreatedDateTime = DateTime.Now;
+                    etlProcess.UpdatedDateTime = DateTime.Now;
+                    etlProcess.EtlProcessWorkflowId = dataLayer.GetRepository<EtlProcessWorkflow>().GetSingle(x => x.Code == "Test").Id;
+                    etlProcess.Code = "Test";
+                    etlProcess.Name = "Test";
+                    etlProcess.Description = "Test";
+                    etlProcess.TableId = dataLayer.GetRepository<Table>().GetSingle(x => x.Code == "Date").Id;
+                    etlProcess.EtlExtractionCollection.Add(new EtlExtraction()
+                    {
+                        Id = 0,
+                        CreatedDateTime = DateTime.Now,
+                        UpdatedDateTime = DateTime.Now,
+                        Type = "microsoftexcel",
+                        File = "date.xlsx",
+                        Url = "",
+                        ConnectionString = "",
+                        Query = "",
+                        Body = "",
+                        Node = "",
+                        Headers = "",
+                        RequestType = "",
+                        Order = 1
+                    });
+                    etlProcess.EtlMappingRuleCollection.Add(new EtlMappingRule()
+                    {
+                        Id = 0,
+                        CreatedDateTime = DateTime.Now,
+                        UpdatedDateTime = DateTime.Now,
+                        SourceColumn = "Id",
+                        DestinationColumn = "Id",
+                        Length = 0,
+                        ForeignKeyTable = "",
+                        ForeignKeyColumn = "",
+                        ForeignKeyComparableColumn = "",
+                        ForeignKeyNotFoundHandler = "",
+                        Order = 1
+                    });
+                    dataLayer.Add(etlProcess);
+                    dataLayer.SaveChanges();
+                    etlLayer.Load(etlProcess);
+                }
+                catch (Exception exception)
+                {
+                    var message = string.Format("{0}: {1}", exception.Message, exception.StackTrace);
+                    Console.WriteLine(message);
+                }
+            }
+            webHost.Run();
+        }
+
+        public static IWebHostBuilder CreateWebHostBuilder(string[] args) => WebHost.CreateDefaultBuilder(args).UseStartup<Startup>();
+    }
+}
+```
