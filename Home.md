@@ -185,7 +185,6 @@ namespace Test.Api
                     };
                     dataLayer.Add(schema);
                     dataLayer.SaveChanges();
-                    etlLayer.DeploySchema(schema.Id);
                     etlLayer.ProcessSchema(schema.Id);
                     //ETL Process Workflow
                     var etlProcessWorkflow = new EtlProcessWorkflow();
@@ -240,6 +239,7 @@ namespace Test.Api
                     dataLayer.Add(etlProcess);
                     dataLayer.SaveChanges();
                     etlLayer.Load(etlProcess);
+                    etlLayer.CleanSchema(schema.Id);
                 }
                 catch (Exception exception)
                 {
