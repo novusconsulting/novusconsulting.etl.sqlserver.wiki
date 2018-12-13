@@ -185,7 +185,7 @@ namespace Test.Api
                     };
                     dataLayer.Add(schema);
                     dataLayer.SaveChanges();
-                    etlLayer.ProcessSchema(schema.Id);
+                    etlLayer.DeploySchema(schema.Id);
                     //ETL Process Workflow
                     var etlProcessWorkflow = new EtlProcessWorkflow();
                     etlProcessWorkflow.Id = 0;
